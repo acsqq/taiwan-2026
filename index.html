@@ -62,24 +62,23 @@ ul{padding-left:1.1rem;margin:.5rem 0 0}li{margin-bottom:.3rem}
 <dialog id="drv"><div lang="zh-Hant">請載我到這裡，謝謝</div><div class="big" id="drvZh" lang="zh-Hant"></div><div id="drvEn" style="color:var(--mute)"></div><div class="btns" style="justify-content:center"><button id="drvX"></button></div></dialog>
 <dialog id="tixDlg"><h2 id="tixH"></h2><p id="tixP"></p><div class="btns" style="justify-content:center"><button id="tixX"></button></div></dialog>
 <script>
-// Set once the hotel is booked, e.g. {en:"Name",zh:"名稱",q:"名稱 台南"}
-const HOTEL=null;
+const HOTEL={en:"Papo'a Labs (hotel)",zh:"帕鉑文旅",q:"帕鉑文旅 台南市中西區民族路二段143號",ae:"No. 143, Section 2, Minzu Road, West Central District, Tainan",az:"台南市中西區民族路二段143號"};
 const T={walk:["🚶","walking"],taxi:["🚕","driving"],car:["🚗","driving"],transit:["🚆","transit"]};
 const K={flight:["✈️","Airport","機場"],train:["🚄","Train","鐵路"],food:["🍜","Food","美食"],street:["🏮","Old street","老街"],heritage:["🏯","Heritage site","古蹟"],temple:["🛕","Temples","廟宇"],shop:["🛍️","Shopping","購物"],museum:["🖼️","Museum","美術館／博物館"],night:["🌃","Night market","夜市"],market:["🧺","Market","市場"],nature:["🌳","Nature","自然景點"],coast:["🌅","Coast","海岸"],spring:["♨️","Hot spring","溫泉"],art:["🎨","Art and culture park","文創園區"],hotel:["🛏️","Hotel","飯店"],rest:["☕","Free time","自由時間"]};
 const P=(en,zh,q,m)=>({en,zh,q:q===undefined?zh+" 台南":q,m});
-const H=()=>({hotel:true,en:"Hotel (to be confirmed)",zh:"飯店（待定）"});
+const H=()=>({hotel:true});
 const S=(a,b,k,en,zh,ne,nz,m,places,we,wz)=>({a,b,k,en,zh,ne,nz,m,places:places||[],we,wz});
 const DAYS=[
 {d:16,w:["Wed","三"],en:"Arrival and old alleys",zh:"抵達、老街漫步",s:[
 S("13:00","14:30","flight","Arrive at Taoyuan Airport","抵達桃園機場","Immigration, bags, SIM card and EasyCard.","入境、取行李、買 SIM 卡和悠遊卡。","walk",[P("Taoyuan Airport","桃園國際機場","桃園國際機場")]),
 S("14:30","14:50","train","Airport MRT to Taoyuan HSR","機場捷運到高鐵桃園站","Southbound, toward Huanbei.","往環北方向。","transit",[P("Taoyuan HSR Station","高鐵桃園站","高鐵桃園站")]),
 S("15:10","16:32","train","High speed rail #0655 to Tainan","高鐵 0655 次到台南","1 hr 22 min.","車程 1 小時 22 分。","transit",[],"Check the train number and time before travel.","出發前請確認車次和時間。"),
-S("16:45","17:30","train","Local train to Tainan Station, then taxi","轉台鐵到台南站，再搭計程車","Shalun Line (about 22 min), then taxi to the hotel.","沙崙線約 22 分鐘，再搭車到飯店。","transit",[P("Tainan Station","台南火車站"),H()]),
+S("16:45","17:30","train","Local train to Tainan Station, then hotel check-in","轉台鐵到台南站，再到飯店","Shalun Line (about 22 min). Then 5 min by taxi or about 12 min on foot. Check in (from 16:00).","沙崙線約 22 分鐘。搭車約 5 分鐘或步行約 12 分鐘到飯店，辦理入住（16:00 起）。","transit",[P("Tainan Station","台南火車站"),H()]),
 S("17:45","19:00","food","Dinner on Guohua Street","國華街晚餐","Try wa gui (savoury rice pudding) and squid rice noodles.","必嚐碗粿和小卷米粉。","walk",[P("Guohua Street, Section 3 (food street)","國華街三段")]),
 S("19:00","19:45","street","Shennong Street","神農街","Lantern-lit merchant houses.","燈籠下的老街屋。","walk",[P("Shennong Street (old street)","神農街")]),
 S("19:45","20:30","street","Xinmei Street, then back to hotel","新美街散步後回飯店","A quieter old alley.","較安靜的老巷。","walk",[P("Xinmei Street (old alley)","新美街"),H()])]},
 {d:17,w:["Thu","四"],en:"Old town and night market",zh:"府城古蹟與花園夜市",s:[
-S("09:30","10:15","heritage","Chihkan Tower","赤崁樓","Leave the hotel early enough to arrive at 09:30.","請提早出門，09:30 到達。","walk",[P("Chihkan Tower (Dutch-era fort)","赤崁樓")]),
+S("09:30","10:15","heritage","Chihkan Tower","赤崁樓","About 8–10 min walk. Leave the hotel by 09:15.","步行約 8–10 分鐘，09:15 前出門。","walk",[P("Chihkan Tower (Dutch-era fort)","赤崁樓")]),
 S("10:20","11:00","temple","Two historic temples","祀典武廟、大天后宮","Across the street from the tower.","就在赤崁樓對面。","walk",[P("State Temple of the Martial God","祀典武廟"),P("Grand Matsu Temple","大天后宮")]),
 S("11:15","13:00","food","Lunch at Yongle Market area","永樂市場午餐","Rice pudding, squid noodles, spring rolls.","碗粿、小卷米粉、春捲。","walk",[P("Fu Sheng Hao (rice pudding shop)","富盛號碗粿"),P("Qiu Jia (squid noodle shop)","邱家小卷米粉"),P("Jin De (spring roll shop)","金得春捲")]),
 S("13:30","14:15","heritage","Confucius Temple","台南孔廟","Walk, or 6 min by taxi.","步行或搭車約 6 分鐘。","walk",[P("Tainan Confucius Temple","台南孔廟")]),
@@ -123,9 +122,9 @@ S("17:00","18:00","art","Blueprint Culture Park","藍晒圖文創園區","3D blu
 S("18:30","21:00","night","Dinner or Dadong Night Market","晚餐或大東夜市","Choose one.","二選一。","taxi",[P("Haian Road","海安路"),P("Dadong Night Market","大東夜市"),H()])]},
 {d:22,w:["Tue","二"],en:"Farewell breakfast and flight home",zh:"鹹粥早餐、返程",s:[
 S("08:30","10:00","food","Milkfish congee breakfast","虱目魚鹹粥早餐","With fried dough sticks.","配油條。","taxi",[P("A-Han (milkfish congee shop)","阿憨鹹粥")]),
-S("10:00","10:40","shop","Souvenirs on Guohua Street","國華街買伴手禮","","","taxi",[P("Guohua Street (food street)","國華街三段")]),
-S("10:40","11:00","hotel","Check out and leave bags","退房、寄放行李","","","walk",[H()],"Confirm the check-out time once the hotel is booked.","訂房後請確認退房時間。"),
-S("11:00","11:45","shop","Hayashi Department Store","林百貨","Opens 11:00.","11:00 開門。","walk",[P("Hayashi (heritage department store)","林百貨")]),
+S("10:00","10:25","shop","Souvenirs on Guohua Street","國華街買伴手禮","","","taxi",[P("Guohua Street (food street)","國華街三段")]),
+S("10:35","10:45","hotel","Check out and leave bags","退房、寄放行李","Check-out is by 11:00. Leave bags at the hotel.","11:00 前退房，行李寄放飯店。","walk",[H()]),
+S("11:00","11:45","shop","Hayashi Department Store","林百貨","Opens 11:00. About 12 min walk from the hotel.","11:00 開門，從飯店步行約 12 分鐘。","walk",[P("Hayashi (heritage department store)","林百貨")]),
 S("12:00","15:45","rest","Lunch, cafe or foot massage","午餐、咖啡或腳底按摩","Stay in West Central District.","在中西區活動。","walk",[]),
 S("15:45","16:00","hotel","Collect bags","取行李","","","walk",[H()]),
 S("16:00","16:35","train","Taxi to Tainan HSR Station","搭車到高鐵台南站","Leave by 16:00. 25–30 min ride.","16:00 前出發，車程 25–30 分鐘。","taxi",[P("Tainan HSR Station","高鐵台南站")]),
@@ -145,12 +144,12 @@ function taipei(){const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tai
 function today(){const n=taipei();if(n.y!==2026||n.m!==12)return null;if(n.d===23&&n.t<"01:30")return{i:6,t:"23:00"};const i=DAYS.findIndex(x=>x.d===n.d);return i<0?null:{i,t:n.t}}
 const enc=encodeURIComponent;
 function placeHTML(p,m){
- let x=p;if(p.hotel){if(!HOTEL)return `<div class="place"><div class="nm">${L(p.en,p.zh)}</div></div>`;x=HOTEL}
+ const x=p.hotel?HOTEL:p;
  const mode=T[m];
  return `<div class="place"><div class="nm">${L(x.en,x.zh)}</div><div class="alt" lang="${lang==="en"?"zh-Hant":"en"}">${L(x.zh,x.en)}</div><div class="btns">
  <a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${enc(x.q)}&travelmode=${mode[1]}">${mode[0]} ${L("Directions","導航")}</a>
  <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(x.q)}">📷 ${L("Photos","照片")}</a>
- <button data-zh="${x.zh}" data-en="${x.en}">🗣️ ${L("Show driver","給司機看")}</button></div></div>`}
+ <button data-zh="${x.zh}${x.az?" "+x.az:""}" data-en="${x.en}">🗣️ ${L("Show driver","給司機看")}</button></div></div>`}
 function render(){
  document.documentElement.lang=lang==="en"?"en":"zh-Hant";
  $("title").innerHTML=L("Tainan Trip<small>16–23 Dec 2026</small>","台南之旅<small>2026年12月16–23日</small>");
@@ -166,11 +165,11 @@ function render(){
  ${L(s.ne,s.nz)?`<p class="note">${L(s.ne,s.nz)}</p>`:""}${s.we?`<div class="warn">⚠️ ${L(s.we,s.wz)}</div>`:""}
  ${s.places.map(p=>placeHTML(p,s.m)).join("")}${TICKETS.has(d.d+" "+s.a)?`<button class="tk" data-tk="${L(s.en,s.zh)}">🎫 ${L("Ticket","票券")}</button>`:""}</article>`).join("")}
 function info(){const c=(h,items)=>`<div class="card"><h3>${h}</h3><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
- return c(L("🛏️ Hotel","🛏️ 住宿"),[HOTEL?L(HOTEL.en,HOTEL.zh):L("To be confirmed. 6 nights, 16–22 Dec.","待定。6 晚，12/16–22。")])+
+ return `<div class="card"><h3>${L("🛏️ Hotel","🛏️ 住宿")}</h3><ul>${[L("Check-in: Wed 16 Dec, from 16:00","入住：12/16（三）16:00 起"),L("Check-out: Tue 22 Dec, by 11:00","退房：12/22（二）11:00 前"),L("6 nights, 2 adults, 1 room (queen bed)","6 晚、2 位大人、1 間房（雙人床）"),L("No breakfast","不含早餐"),L(HOTEL.ae,HOTEL.az)].map(x=>`<li>${x}</li>`).join("")}</ul>${placeHTML(H(),"walk")}</div>`+
  c(L("🚄 Key times","🚄 重要時間"),[L("16 Dec: high speed rail #0655, 15:10","12/16：高鐵 0655 次 15:10"),L("22 Dec: leave for the station by 16:00","12/22：16:00 前出發往車站"),L("22 Dec: high speed rail #0666, 17:13","12/22：高鐵 0666 次 17:13"),L("23 Dec: flight to Singapore, 01:30","12/23：01:30 飛往新加坡")])+
  c(L("🆘 Emergency in Taiwan","🆘 台灣緊急電話"),[L("Police: 110","警察：110"),L("Ambulance and fire: 119","救護車和消防：119")])+
  c(L("🥢 Food","🥢 飲食"),[L("No beef. Show this: 我不吃牛肉 (I don't eat beef).","不吃牛肉：我不吃牛肉。")])+
- c(L("✅ Still to confirm","✅ 待確認"),[L("Hotel booking","訂房"),L("Car hours on 18 and 19 Dec","12/18、12/19 包車時數"),L("Train times","高鐵車次時間"),L("Flower market and drum show times","花市和鼓樂場次時間")])+
+ c(L("✅ Still to confirm","✅ 待確認"),[L("Hotel booking confirmation","訂房確認"),L("Car hours on 18 and 19 Dec","12/18、12/19 包車時數"),L("Train times","高鐵車次時間"),L("Flower market and drum show times","花市和鼓樂場次時間")])+
  c(L("💡 Tips","💡 小提示"),[L("Directions opens Google Maps from where you are. Allow location access.","按「導航」會從您目前位置開啟 Google 地圖，請允許定位。"),L("Mobile data is needed. Save an offline Tainan map as backup.","需要行動網路，建議先下載台南離線地圖。")])}
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel=+b.dataset.i;render();scrollTo(0,0)};
 $("view").onclick=e=>{const t=e.target.closest("button[data-tk]");if(t){$("tixH").textContent=t.dataset.tk;$("tixDlg").showModal();return}const b=e.target.closest("button[data-zh]");if(!b)return;$("drvZh").textContent=b.dataset.zh;$("drvEn").textContent=b.dataset.en;$("drv").showModal()};
