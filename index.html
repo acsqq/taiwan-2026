@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tainan Trip 台南之旅</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1d1f;--mute:#65686d;--line:#e4e2dd;--acc:#0f6b66;--accink:#fff;--soft:#e5f1ef;--warn:#fff2d6;--warnink:#6b4700;color-scheme:light}
+:root[data-theme=dark]{--bg:#111315;--card:#1b1e21;--ink:#eceef0;--mute:#a0a5ab;--line:#2c3035;--acc:#5cc8bd;--accink:#06211f;--soft:#17302e;--warn:#3a2d0c;--warnink:#ffd98a;color-scheme:dark}
+@supports (font:-apple-system-body){@media (pointer:coarse){html{font:-apple-system-body}}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.45}
+main,header .in,nav .in{max-width:36rem;margin:0 auto;padding-left:1rem;padding-right:1rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header .in{display:flex;align-items:center;gap:.5rem;padding-top:1rem;padding-bottom:.5rem}
+h1{font-size:1.35rem;margin:0;flex:1}
+h1 small{display:block;font-size:.85rem;font-weight:400;color:var(--mute)}
+.tool{min-width:2.75rem;height:2.75rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;padding:0 .7rem}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+nav .in{display:flex;gap:.4rem;overflow-x:auto;padding-top:.5rem;padding-bottom:.6rem}
+nav button{flex:0 0 auto;min-width:3.6rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:.9rem;font:inherit;padding:.4rem .6rem;cursor:pointer}
+nav button b{display:block}nav button span{font-size:.75rem;opacity:.75}
+nav button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+</style>
+<header><div class="in"><h1 id="title"></h1><button class="tool" id="lang"></button><button class="tool" id="theme" aria-label="Light or dark mode"></button></div></header>
+<nav><div class="in" id="tabs" role="tablist"></div></nav>
+<style>
+main{padding-top:1rem;padding-bottom:3rem}
+h2{font-size:1.2rem;margin:0 0 .25rem}
+.sub{color:var(--mute);margin:0 0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;margin-bottom:.75rem}
+.card.now{border:2px solid var(--acc)}
+.badge{display:inline-block;background:var(--acc);color:var(--accink);border-radius:999px;padding:.1rem .6rem;font-size:.8rem;font-weight:600;margin-bottom:.4rem}
+.top{display:flex;gap:.75rem;align-items:flex-start}
+.ico{flex:0 0 3rem;height:3rem;border-radius:.8rem;background:var(--soft);display:grid;place-items:center;font-size:1.5rem}
+.time{font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.type{color:var(--mute);font-size:.85rem}
+h3{font-size:1.05rem;margin:.15rem 0 0}
+.note{margin:.6rem 0 0}
+.warn{margin:.6rem 0 0;background:var(--warn);color:var(--warnink);border-radius:.6rem;padding:.5rem .7rem}
+.place{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
+.place .nm{font-weight:600}.place .alt{color:var(--mute);font-size:.9rem}
+.btns{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.btns a,.btns button{min-height:2.75rem;display:inline-flex;align-items:center;justify-content:center;border-radius:.7rem;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:0 .8rem;text-decoration:none;cursor:pointer}
+.btns a.go{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600;flex:1 1 9rem}
+dialog{border:0;border-radius:1.2rem;background:var(--card);color:var(--ink);width:min(92vw,28rem);padding:1.5rem;text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog .big{font-size:2.2rem;font-weight:700;margin:1rem 0}
+ul{padding-left:1.1rem;margin:.5rem 0 0}li{margin-bottom:.3rem}
+</style>
+<main id="view" aria-live="polite"></main>
+<dialog id="drv"><div lang="zh-Hant">請載我到這裡，謝謝</div><div class="big" id="drvZh" lang="zh-Hant"></div><div id="drvEn" style="color:var(--mute)"></div><div class="btns" style="justify-content:center"><button id="drvX"></button></div></dialog>
+<script>
+// Set once the hotel is booked, e.g. {en:"Name",zh:"名稱",q:"名稱 台南"}
+const HOTEL=null;
+const T={walk:["🚶","walking"],taxi:["🚕","driving"],car:["🚗","driving"],transit:["🚆","transit"]};
+const K={flight:["✈️","Airport","機場"],train:["🚄","Train","鐵路"],food:["🍜","Food","美食"],street:["🏮","Old street","老街"],heritage:["🏯","Heritage site","古蹟"],temple:["🛕","Temples","廟宇"],shop:["🛍️","Shopping","購物"],museum:["🖼️","Museum","美術館／博物館"],night:["🌃","Night market","夜市"],market:["🧺","Market","市場"],nature:["🌳","Nature","自然景點"],coast:["🌅","Coast","海岸"],spring:["♨️","Hot spring","溫泉"],art:["🎨","Art and culture park","文創園區"],hotel:["🛏️","Hotel","飯店"],rest:["☕","Free time","自由時間"]};
+const P=(en,zh,q,m)=>({en,zh,q:q===undefined?zh+" 台南":q,m});
+const H=()=>({hotel:true,en:"Hotel (to be confirmed)",zh:"飯店（待定）"});
+const S=(a,b,k,en,zh,ne,nz,m,places,we,wz)=>({a,b,k,en,zh,ne,nz,m,places:places||[],we,wz});
+const DAYS=[
+{d:16,w:["Wed","三"],en:"Arrival and old alleys",zh:"抵達、老街漫步",s:[
+S("13:00","14:30","flight","Arrive at Taoyuan Airport","抵達桃園機場","Immigration, bags, SIM card and EasyCard.","入境、取行李、買 SIM 卡和悠遊卡。","walk",[P("Taoyuan Airport","桃園國際機場","桃園國際機場")]),
+S("14:30","14:50","train","Airport MRT to Taoyuan HSR","機場捷運到高鐵桃園站","Southbound, toward Huanbei.","往環北方向。","transit",[P("Taoyuan HSR Station","高鐵桃園站","高鐵桃園站")]),
+S("15:10","16:32","train","High speed rail #0655 to Tainan","高鐵 0655 次到台南","1 hr 22 min.","車程 1 小時 22 分。","transit",[],"Check the train number and time before travel.","出發前請確認車次和時間。"),
+S("16:45","17:30","train","Local train to Tainan Station, then taxi","轉台鐵到台南站，再搭計程車","Shalun Line (about 22 min), then taxi to the hotel.","沙崙線約 22 分鐘，再搭車到飯店。","transit",[P("Tainan Station","台南火車站"),H()]),
+S("17:45","19:00","food","Dinner on Guohua Street","國華街晚餐","Try wa gui (savoury rice pudding) and squid rice noodles.","必嚐碗粿和小卷米粉。","walk",[P("Guohua Street, Section 3 (food street)","國華街三段")]),
+S("19:00","19:45","street","Shennong Street","神農街","Lantern-lit merchant houses.","燈籠下的老街屋。","walk",[P("Shennong Street (old street)","神農街")]),
+S("19:45","20:30","street","Xinmei Street, then back to hotel","新美街散步後回飯店","A quieter old alley.","較安靜的老巷。","walk",[P("Xinmei Street (old alley)","新美街"),H()])]},
+{d:17,w:["Thu","四"],en:"Old town and night market",zh:"府城古蹟與花園夜市",s:[
+S("09:30","10:15","heritage","Chihkan Tower","赤崁樓","Leave the hotel early enough to arrive at 09:30.","請提早出門，09:30 到達。","walk",[P("Chihkan Tower (Dutch-era fort)","赤崁樓")]),
+S("10:20","11:00","temple","Two historic temples","祀典武廟、大天后宮","Across the street from the tower.","就在赤崁樓對面。","walk",[P("State Temple of the Martial God","祀典武廟"),P("Grand Matsu Temple","大天后宮")]),
+S("11:15","13:00","food","Lunch at Yongle Market area","永樂市場午餐","Rice pudding, squid noodles, spring rolls.","碗粿、小卷米粉、春捲。","walk",[P("Fu Sheng Hao (rice pudding shop)","富盛號碗粿"),P("Qiu Jia (squid noodle shop)","邱家小卷米粉"),P("Jin De (spring roll shop)","金得春捲")]),
+S("13:30","14:15","heritage","Confucius Temple","台南孔廟","Walk, or 6 min by taxi.","步行或搭車約 6 分鐘。","walk",[P("Tainan Confucius Temple","台南孔廟")]),
+S("14:15","15:00","street","Fuzhong Street","府中街","Indie shops and coffee.","逛小店、喝咖啡。","walk",[P("Fuzhong Street (shopping street)","府中街")]),
+S("15:00","16:00","shop","Hayashi Department Store","林百貨","Vintage lift and rooftop shrine.","復古電梯和頂樓神社。","walk",[P("Hayashi (heritage department store)","林百貨")]),
+S("16:00","17:15","museum","Tainan Art Museum Building 2","台南市美術館2館","Across the street. Then back to the hotel to rest.","就在對街。之後回飯店休息。","walk",[P("Art Museum Building 2","台南市美術館2館"),H()]),
+S("18:00","19:15","food","Eel noodle dinner and Haian Road","鱔魚意麵晚餐、海安路","Then an evening walk along the street art.","飯後逛海安路藝術街。","walk",[P("A-Jiang (eel noodle shop)","阿江鱔魚意麵"),P("Haian Road Art Street","海安路藝術街")]),
+S("19:30","21:30","night","Garden Night Market","花園夜市","About 10 min by taxi each way. Includes travel time.","來回各約 10 分鐘車程。","taxi",[P("Tainan Garden Night Market","花園夜市"),H()])]},
+{d:18,w:["Fri","五"],en:"Private car: inland and Anping sunset",zh:"包車：山線與安平夕陽",car:true,s:[
+S("08:30","09:15","market","Shanhua Cattle Market","善化牛墟","Traditional open-air market, open on dates ending in 2, 5 and 8.","傳統露天市集，逢 2、5、8 日開市。","car",[P("Shanhua Cattle Market (open-air market)","善化牛墟")],"Pickup is about 07:45. The car day runs to about 10.5 hours, so check the booked hours.","約 07:45 上車，全天約 10.5 小時，請確認包車時數。"),
+S("09:45","10:30","street","Xinhua Old Street","新化老街","Baroque shopfronts and shaved ice.","巴洛克立面、吃冰。","car",[P("Xinhua Old Street","新化老街")]),
+S("10:45","11:45","nature","Hutoupi lake walk","虎頭埤","Relaxed lakeside walk.","湖邊散步。","car",[P("Hutoupi Scenic Area (lake)","虎頭埤風景區")]),
+S("12:30","14:00","food","Anping seafood lunch","安平午餐","Choose one of these.","二選一。","car",[P("Zhou's (shrimp roll restaurant)","周氏蝦捲"),P("Wang's (milkfish soup shop)","王氏魚皮")]),
+S("14:00","15:00","heritage","Anping Old Fort","安平古堡","Fort Zeelandia.","熱蘭遮城。","walk",[P("Anping Old Fort","安平古堡")]),
+S("15:05","16:00","heritage","Tree House and Tait Merchant House","安平樹屋、德記洋行","Banyan-covered warehouse and old trading house.","榕樹包覆的倉庫與老洋行。","walk",[P("Anping Tree House","安平樹屋")]),
+S("16:00","16:50","street","Anping Old Street","安平老街","Freshly popped shrimp crackers.","現爆蝦餅。","walk",[P("Anping Old Street","安平老街")]),
+S("17:00","17:45","coast","Sunset Platform","觀夕平台","Sunset about 17:16. Bring a windbreaker.","日落約 17:16，帶防風外套。","car",[P("Anping Sunset Platform","觀夕平台")]),
+S("17:45","18:15","hotel","Drive back to hotel","包車回飯店","Dinner nearby at leisure.","晚餐自由安排。","car",[H()])]},
+{d:19,w:["Sat","六"],en:"Private car: salt fields and West Market",zh:"包車：鹽田與西市場",car:true,s:[
+S("09:30","10:15","nature","Taijiang National Park Visitor Centre","台江國家公園遊客中心","White stilt-house architecture over water.","水上高腳屋建築。","car",[P("Taijiang Visitor Centre","台江國家公園遊客中心")],"Pickup is before 09:30 and return 18:00, likely over 8 hours. Check the booked hours.","09:30 前上車、18:00 回，可能超過 8 小時，請確認。"),
+S("10:45","11:45","nature","Qigu Salt Mountain","七股鹽山","Climb it and try a sea-salt popsicle.","爬鹽山、吃鹹冰棒。","car",[P("Qigu Salt Mountain","七股鹽山")]),
+S("12:00","13:30","food","Qigu seafood lunch","七股海產午餐","Oysters and milkfish.","鮮蚵和虱目魚。","car",[P("Seafood restaurants in Qigu","七股海產餐廳","七股 海產餐廳")]),
+S("14:15","17:15","coast","Jingzaijiao Salt Fields","井仔腳瓦盤鹽田","Tile-paved salt pans and sunset.","瓦盤鹽田和夕陽。","car",[P("Jingzaijiao Salt Fields","井仔腳瓦盤鹽田")]),
+S("17:15","18:00","hotel","Drive back to hotel","包車回飯店","","","car",[H()]),
+S("18:15","20:00","market","West Market evening and dinner","西市場逛街與晚餐","Stalls and weekend atmosphere.","週末攤位和氣氛。","walk",[P("West Market (heritage market)","西市場")])]},
+{d:20,w:["Sun","日"],en:"Flower market and Guanziling hot springs",zh:"花市與關子嶺溫泉",car:true,s:[
+S("08:30","09:30","market","Weekend Flower Market","南門假日花市","Walk or short taxi. The driver picks you up here.","步行或短程搭車，司機在此接送。","taxi",[P("Nanmen Weekend Flower Market","南門假日花市")],"Confirm the market location and hours before going.","出發前請確認花市地點和時間。"),
+S("10:15","11:30","street","Yanshui Old Street","鹽水老街、八角樓","Try Yanshui yi mein noodles.","吃鹽水意麵。","car",[P("Octagonal Pavilion (historic house)","鹽水八角樓")]),
+S("12:00","13:30","spring","Private mud hot spring","關子嶺泥漿溫泉湯屋","Soak before lunch.","午餐前泡湯。","car",[P("Guanziling hot spring bathhouses","關子嶺溫泉湯屋","關子嶺 溫泉湯屋")]),
+S("13:45","15:00","food","Clay-pot chicken lunch","甕仔雞午餐","With mountain vegetables.","配山產野菜。","car",[P("Clay-pot chicken restaurants","關子嶺甕仔雞","關子嶺 甕仔雞")]),
+S("15:15","15:45","nature","Water and Fire Cave","水火同源","Natural gas flame in a spring. Photo stop.","水中火焰奇景。","car",[P("Water and Fire Cave","水火同源")]),
+S("15:45","17:00","hotel","Drive back to hotel","包車回飯店","Evening free.","晚上自由活動。","car",[H()])]},
+{d:21,w:["Mon","一"],en:"Museum, forest and drum village",zh:"奇美、森林與十鼓",s:[
+S("09:00","09:30","hotel","Taxi to Rende","搭車到仁德","About 20 min, around NT$350.","約 20 分鐘、約 350 元。","taxi",[P("Chimei Museum","奇美博物館")]),
+S("09:30","11:30","museum","Chimei Museum","奇美博物館","Opens 09:30, closed Wednesdays. Apollo Fountain and galleries.","09:30 開館，週三休。阿波羅噴泉與展廳。","taxi",[P("Chimei Museum","奇美博物館")]),
+S("11:45","12:30","nature","Hushan Forest Trail","虎山林場","Walk, or 3 min by taxi.","步行或搭車約 3 分鐘。","walk",[P("Hushan Forest Trail","虎山林場")]),
+S("12:30","14:00","food","Lunch","午餐","Near the museum or inside Ten Drum.","博物館附近或十鼓園區內。","taxi",[P("Ten Drum Cultural Village","十鼓仁糖文創園區")]),
+S("14:00","16:30","art","Ten Drum Cultural Village","十鼓仁糖文創園區","Old sugar refinery with a drum show.","舊糖廠與擊鼓表演。","walk",[P("Ten Drum Cultural Village","十鼓仁糖文創園區")],"Check the drum show time (planned about 15:00).","請確認鼓樂場次（預計約 15:00）。"),
+S("16:30","17:00","hotel","Taxi back to the city","搭車回市區","About 15–20 min.","約 15–20 分鐘。","taxi",[H()]),
+S("17:00","18:00","art","Blueprint Culture Park","藍晒圖文創園區","3D blueprint wall and design shops.","3D 藍晒圖牆和設計小店。","walk",[P("Blueprint Culture Park","藍晒圖文創園區")]),
+S("18:30","21:00","night","Dinner or Dadong Night Market","晚餐或大東夜市","Choose one.","二選一。","taxi",[P("Haian Road","海安路"),P("Dadong Night Market","大東夜市"),H()])]},
+{d:22,w:["Tue","二"],en:"Farewell breakfast and flight home",zh:"鹹粥早餐、返程",s:[
+S("08:30","10:00","food","Milkfish congee breakfast","虱目魚鹹粥早餐","With fried dough sticks.","配油條。","taxi",[P("A-Han (milkfish congee shop)","阿憨鹹粥")]),
+S("10:00","10:40","shop","Souvenirs on Guohua Street","國華街買伴手禮","","","taxi",[P("Guohua Street (food street)","國華街三段")]),
+S("10:40","11:00","hotel","Check out and leave bags","退房、寄放行李","","","walk",[H()],"Confirm the check-out time once the hotel is booked.","訂房後請確認退房時間。"),
+S("11:00","11:45","shop","Hayashi Department Store","林百貨","Opens 11:00.","11:00 開門。","walk",[P("Hayashi (heritage department store)","林百貨")]),
+S("12:00","15:45","rest","Lunch, cafe or foot massage","午餐、咖啡或腳底按摩","Stay in West Central District.","在中西區活動。","walk",[]),
+S("15:45","16:00","hotel","Collect bags","取行李","","","walk",[H()]),
+S("16:00","16:35","train","Taxi to Tainan HSR Station","搭車到高鐵台南站","Leave by 16:00. 25–30 min ride.","16:00 前出發，車程 25–30 分鐘。","taxi",[P("Tainan HSR Station","高鐵台南站")]),
+S("17:13","18:36","train","High speed rail #0666 north","高鐵 0666 次北上","To Taoyuan HSR Station.","到高鐵桃園站。","transit",[],"Check the train number and time before travel.","出發前請確認車次和時間。"),
+S("18:50","19:15","train","Airport MRT to Taoyuan Airport","機場捷運到桃園機場","About 15 min.","約 15 分鐘。","transit",[P("Taoyuan Airport","桃園國際機場","桃園國際機場")]),
+S("19:30","01:30","flight","Check in, shop, fly to Singapore","報到、免稅店、飛往新加坡","Flight departs 01:30 on 23 Dec.","12/23 凌晨 01:30 起飛。","walk",[],"The check-in counter may not be open when you arrive.","抵達時櫃台可能尚未開放。")]}
+];
+let lang="en",theme=null,sel=0;
+try{lang=localStorage.getItem("lang")||(navigator.language.startsWith("zh")?"zh":"en");theme=localStorage.getItem("theme")}catch(e){}
+const $=id=>document.getElementById(id), L=(en,zh)=>lang==="en"?en:zh;
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const mq=matchMedia("(prefers-color-scheme: dark)");
+function paintTheme(){const t=theme||(mq.matches?"dark":"light");document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"☀️":"🌙"}
+function taipei(){const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{y:+p.year,m:+p.month,d:+p.day,t:p.hour+":"+p.minute}}
+function today(){const n=taipei();if(n.y!==2026||n.m!==12)return null;if(n.d===23&&n.t<"01:30")return{i:6,t:"23:00"};const i=DAYS.findIndex(x=>x.d===n.d);return i<0?null:{i,t:n.t}}
+const enc=encodeURIComponent;
+function placeHTML(p,m){
+ let x=p;if(p.hotel){if(!HOTEL)return `<div class="place"><div class="nm">${L(p.en,p.zh)}</div></div>`;x=HOTEL}
+ const mode=T[m];
+ return `<div class="place"><div class="nm">${L(x.en,x.zh)}</div><div class="alt" lang="${lang==="en"?"zh-Hant":"en"}">${L(x.zh,x.en)}</div><div class="btns">
+ <a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${enc(x.q)}&travelmode=${mode[1]}">${mode[0]} ${L("Directions","導航")}</a>
+ <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(x.q)}">📷 ${L("Photos","照片")}</a>
+ <button data-zh="${x.zh}" data-en="${x.en}">🗣️ ${L("Show driver","給司機看")}</button></div></div>`}
+function render(){
+ document.documentElement.lang=lang==="en"?"en":"zh-Hant";
+ $("title").innerHTML=L("Tainan Trip<small>16–23 Dec 2026</small>","台南之旅<small>2026年12月16–23日</small>");
+ $("lang").textContent=L("中文","EN");$("drvX").textContent=L("Close","關閉");
+ $("tabs").innerHTML=DAYS.map((d,i)=>`<button role="tab" aria-selected="${sel===i}" data-i="${i}"><b>${d.d}</b><span>${L(d.w[0],"週"+d.w[1])}</span></button>`).join("")+`<button role="tab" aria-selected="${sel===7}" data-i="7"><b>ℹ️</b><span>${L("Info","資訊")}</span></button>`;
+ if(sel===7){$("view").innerHTML=info();return}
+ const d=DAYS[sel],td=today();let nowIdx=-1;
+ if(td&&td.i===sel)nowIdx=d.s.findIndex(s=>s.a>s.b||s.b>td.t);
+ $("view").innerHTML=`<h2>${L("Day","第")} ${sel+1}${L("","天")}: ${L(d.en,d.zh)}</h2><p class="sub">${L(d.d+" December",'12月'+d.d+'日')}${d.car?" · "+L("🚗 private car day","🚗 包車日"):""}</p>`+
+ d.s.map((s,j)=>`<article class="card${j===nowIdx?" now":""}" ${j===nowIdx?'id="now"':""}>${j===nowIdx?`<span class="badge">${s.a<=td.t?L("Now","進行中"):L("Next up","下一站")}</span>`:""}
+ <div class="top"><div class="ico" aria-hidden="true">${K[s.k][0]}</div><div><div class="time">${s.a} – ${s.b}</div><h3>${L(s.en,s.zh)}</h3><div class="type">${L(K[s.k][1],K[s.k][2])}</div></div></div>
+ ${L(s.ne,s.nz)?`<p class="note">${L(s.ne,s.nz)}</p>`:""}${s.we?`<div class="warn">⚠️ ${L(s.we,s.wz)}</div>`:""}
+ ${s.places.map(p=>placeHTML(p,s.m)).join("")}</article>`).join("")}
+function info(){const c=(h,items)=>`<div class="card"><h3>${h}</h3><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+ return c(L("🛏️ Hotel","🛏️ 住宿"),[HOTEL?L(HOTEL.en,HOTEL.zh):L("To be confirmed. 6 nights, 16–22 Dec.","待定。6 晚，12/16–22。")])+
+ c(L("🚄 Key times","🚄 重要時間"),[L("16 Dec: high speed rail #0655, 15:10","12/16：高鐵 0655 次 15:10"),L("22 Dec: leave for the station by 16:00","12/22：16:00 前出發往車站"),L("22 Dec: high speed rail #0666, 17:13","12/22：高鐵 0666 次 17:13"),L("23 Dec: flight to Singapore, 01:30","12/23：01:30 飛往新加坡")])+
+ c(L("🆘 Emergency in Taiwan","🆘 台灣緊急電話"),[L("Police: 110","警察：110"),L("Ambulance and fire: 119","救護車和消防：119")])+
+ c(L("🥢 Food","🥢 飲食"),[L("No beef. Show this: 我不吃牛肉 (I don't eat beef).","不吃牛肉：我不吃牛肉。")])+
+ c(L("✅ Still to confirm","✅ 待確認"),[L("Hotel booking","訂房"),L("Car hours on 18 and 19 Dec","12/18、12/19 包車時數"),L("Train times","高鐵車次時間"),L("Flower market and drum show times","花市和鼓樂場次時間")])+
+ c(L("💡 Tips","💡 小提示"),[L("Directions opens Google Maps from where you are. Allow location access.","按「導航」會從您目前位置開啟 Google 地圖，請允許定位。"),L("Mobile data is needed. Save an offline Tainan map as backup.","需要行動網路，建議先下載台南離線地圖。")])}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel=+b.dataset.i;render();scrollTo(0,0)};
+$("view").onclick=e=>{const b=e.target.closest("button[data-zh]");if(!b)return;$("drvZh").textContent=b.dataset.zh;$("drvEn").textContent=b.dataset.en;$("drv").showModal()};
+$("drvX").onclick=()=>$("drv").close();
+$("lang").onclick=()=>{lang=L("zh","en");save("lang",lang);render()};
+$("theme").onclick=()=>{theme=document.documentElement.dataset.theme==="dark"?"light":"dark";save("theme",theme);paintTheme()};
+mq.addEventListener("change",paintTheme);
+const td0=today();if(td0)sel=td0.i;
+paintTheme();render();
+const nowEl=$("now");if(nowEl)nowEl.scrollIntoView({block:"center"});
+</script>
+</body>
+</html>
