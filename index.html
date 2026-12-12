@@ -52,6 +52,7 @@ h2{font-size:1.2rem;margin:0 0 .25rem}
 .type{color:var(--mute);font-size:.85rem}
 h3{font-size:1.05rem;margin:.15rem 0 0}
 .note{margin:.6rem 0 0}
+.wx{margin:.2rem 0 .8rem;font-weight:600}
 .fact{margin:.55rem 0 0;border-radius:10px;background:var(--soft);padding:.35rem .7rem}.fact summary{cursor:pointer;font-weight:600;font-size:.9em}.fact p{margin:.4rem 0 .2rem;font-size:.92em}
 .warn{margin:.6rem 0 0;background:var(--warn);color:var(--warnink);border-radius:.6rem;padding:.5rem .7rem}
 .place{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
@@ -167,6 +168,10 @@ function placeHTML(p,m,car){
  <a target="_blank" rel="noopener" href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(x.zh)}&dropoff%5Bformatted_address%5D=${enc(x.az||x.q)}">🚕 Uber</a>
  <button data-taxi="${x.zh}${x.az?" "+x.az:""}">🚖 55688</button>`}</div></div>`}
 const isHome=s=>s.places.length===1&&!!s.places[0].hotel;
+let WX={};try{WX=JSON.parse(localStorage.getItem("wx")||"{}")}catch(_){}
+const WC=c=>c===0?["☀️","Clear","晴"]:c<=2?["🌤️","Mostly sunny","晴時多雲"]:c===3?["☁️","Cloudy","陰"]:c<=48?["🌫️","Foggy","有霧"]:c<=57?["🌦️","Drizzle","毛毛雨"]:c<=67?["🌧️","Rain","下雨"]:c<=77?["🌨️","Cold and wet","濕冷"]:c<=82?["🌦️","Showers","陣雨"]:["⛈️","Thunderstorms","雷雨"];
+function wxLine(d){const w=WX["2026-12-"+d.d];if(!w)return"";const c=WC(w.c);return `<p class="wx">${c[0]} ${w.lo}–${w.hi}°C · ${L(c[1],c[2])} · ${L("rain chance","降雨機率")} ${w.p}%</p>`}
+function loadWX(){fetch("https://api.open-meteo.com/v1/forecast?latitude=22.99&longitude=120.21&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&start_date=2026-12-16&end_date=2026-12-23").then(r=>r.json()).then(j=>{const o={};j.daily.time.forEach((t,i)=>o[t]={hi:Math.round(j.daily.temperature_2m_max[i]),lo:Math.round(j.daily.temperature_2m_min[i]),c:j.daily.weather_code[i],p:j.daily.precipitation_probability_max[i]??0});WX=o;try{localStorage.setItem("wx",JSON.stringify(o))}catch(_){}render()}).catch(()=>{})}
 function render(){
  document.documentElement.lang=lang==="en"?"en":"zh-Hant";
  $("title").innerHTML=L("Tainan Trip<small>16–23 Dec 2026</small>","台南之旅<small>2026年12月16–23日</small>");
@@ -176,7 +181,7 @@ function render(){
  if(sel===7){$("view").innerHTML=info();return}
  const d=DAYS[sel],td=today();let nowIdx=-1;
  if(td&&td.i===sel)nowIdx=d.s.findIndex(s=>s.a>s.b||s.b>td.t);
- $("view").innerHTML=`<h2>${L("Day","第")} ${sel+1}${L("","天")}: ${L(d.en,d.zh)}</h2><p class="sub">${L(d.d+" December",'12月'+d.d+'日')}${d.car?" · "+L("🚗 private car day","🚗 包車日"):""}</p>`+
+ $("view").innerHTML=`<h2>${L("Day","第")} ${sel+1}${L("","天")}: ${L(d.en,d.zh)}</h2><p class="sub">${L(d.d+" December",'12月'+d.d+'日')}${d.car?" · "+L("🚗 private car day","🚗 包車日"):""}</p>${wxLine(d)}`+
  d.s.map((s,j)=>`<article class="card${isHome(s)?" anchor":""}${j===nowIdx?" now":""}" ${j===nowIdx?'id="now"':""}>${j===nowIdx?`<span class="badge">${s.a<=td.t?L("Now","進行中"):L("Next up","下一站")}</span>`:""}
  <div class="top"><div class="ico" aria-hidden="true">${K[s.k][0]}</div><div><div class="time">${s.a} – ${s.b}</div><h3>${L(s.en,s.zh)}</h3><div class="type">${L(K[s.k][1],K[s.k][2])}</div></div></div>
  ${L(s.ne,s.nz)?`<p class="note">${L(s.ne,s.nz)}</p>`:""}${FACTS[d.d+" "+s.a]?`<details class="fact"><summary>📖 ${L("Story","小故事")}</summary><p>${L(...FACTS[d.d+" "+s.a])}</p></details>`:""}${s.we?`<div class="warn">⚠️ ${L(s.we,s.wz)}</div>`:""}
@@ -196,7 +201,7 @@ $("lang").onclick=()=>{lang=L("zh","en");save("lang",lang);render()};
 $("theme").onclick=()=>{theme=document.documentElement.dataset.theme==="dark"?"light":"dark";save("theme",theme);paintTheme()};
 mq.addEventListener("change",paintTheme);
 const td0=today();if(td0)sel=td0.i;
-paintTheme();render();
+paintTheme();render();loadWX();
 const nowEl=$("now");if(nowEl)nowEl.scrollIntoView({block:"center"});
 // Phones often keep the page open: refresh the day and highlight on return
 let seenDay=td0?td0.i:null;
