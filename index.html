@@ -52,7 +52,7 @@ h2{font-size:1.2rem;margin:0 0 .25rem}
 .type{color:var(--mute);font-size:.85rem}
 h3{font-size:1.05rem;margin:.15rem 0 0}
 .note{margin:.6rem 0 0}
-.wx{margin:.2rem 0 .8rem;font-weight:600}
+.wxc{display:flex;align-items:center;gap:.9rem;margin:.2rem 0 1rem;padding:.9rem 1rem;border-radius:16px;background:var(--acc);color:var(--accink)}.wxc .wi{font-size:2.4rem;line-height:1}.wxc .wt{flex:1}.wxc b{display:block;font-size:1.6rem;line-height:1.1}.wxc small{display:block;opacity:.9;font-size:.9rem}.wxc .wr{text-align:right}.wxc .wr b{font-size:1.2rem}
 .fact{margin:.55rem 0 0;border-radius:10px;background:var(--soft);padding:.35rem .7rem}.fact summary{cursor:pointer;font-weight:600;font-size:.9em}.fact p{margin:.4rem 0 .2rem;font-size:.92em}
 .warn{margin:.6rem 0 0;background:var(--warn);color:var(--warnink);border-radius:.6rem;padding:.5rem .7rem}
 .place{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
@@ -171,7 +171,7 @@ const isHome=s=>s.places.length===1&&!!s.places[0].hotel;
 let WX={};try{WX=JSON.parse(localStorage.getItem("wx")||"{}")}catch(_){}
 const WC=c=>c===0?["☀️","Clear","晴"]:c<=2?["🌤️","Mostly sunny","晴時多雲"]:c===3?["☁️","Cloudy","陰"]:c<=48?["🌫️","Foggy","有霧"]:c<=57?["🌦️","Drizzle","毛毛雨"]:c<=67?["🌧️","Rain","下雨"]:c<=77?["🌨️","Cold and wet","濕冷"]:c<=82?["🌦️","Showers","陣雨"]:["⛈️","Thunderstorms","雷雨"];
 let WXERR="";
-function wxLine(d){const w=WX["2026-12-"+d.d];if(!w)return `<p class="wx">🌡️ ${WXERR?L("Weather could not load: "+WXERR,"天氣載入失敗："+WXERR):L("Loading weather…","天氣載入中…")}</p>`;const c=WC(w.c);return `<p class="wx">${c[0]} ${w.lo}–${w.hi}°C · ${L(c[1],c[2])} · ${L("rain chance","降雨機率")} ${w.p}%</p>`}
+function wxLine(d){const w=WX["2026-12-"+d.d];if(!w)return `<div class="wxc"><span class="wi">🌡️</span><div><b>${L("Weather","天氣")}</b><small>${WXERR?L("Could not load: "+WXERR,"載入失敗："+WXERR):L("Loading…","載入中…")}</small></div></div>`;const c=WC(w.c);return `<div class="wxc"><span class="wi">${c[0]}</span><div class="wt"><b>${w.lo}–${w.hi}°C</b><small>${L(c[1],c[2])}</small></div><div class="wr"><b>${w.p}%</b><small>${L("rain chance","降雨機率")}</small></div></div>`}
 function loadWX(){fetch("https://api.open-meteo.com/v1/forecast?latitude=22.99&longitude=120.21&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&start_date=2026-12-16&end_date=2026-12-23").then(r=>r.json()).then(j=>{const o={};j.daily.time.forEach((t,i)=>o[t]={hi:Math.round(j.daily.temperature_2m_max[i]),lo:Math.round(j.daily.temperature_2m_min[i]),c:j.daily.weather_code[i],p:j.daily.precipitation_probability_max[i]??0});WX=o;try{localStorage.setItem("wx",JSON.stringify(o))}catch(_){}render()}).catch(e=>{WXERR=String(e&&e.message||e).slice(0,40);render()})}
 function render(){
  document.documentElement.lang=lang==="en"?"en":"zh-Hant";
