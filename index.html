@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f6b63">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta charset="utf-8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tainan Trip 台南之旅</title>
@@ -55,6 +55,7 @@ h3{font-size:1.05rem;margin:.15rem 0 0}
 .warn{margin:.6rem 0 0;background:var(--warn);color:var(--warnink);border-radius:.6rem;padding:.5rem .7rem}
 .place{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
 .place .nm{font-weight:600}.place .alt{color:var(--mute);font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#222;color:#fff;padding:.7rem 1rem;border-radius:.8rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}#toast.on{opacity:1}
 .btns{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
 .btns a,.btns button{min-height:2.75rem;display:inline-flex;align-items:center;justify-content:center;border-radius:.7rem;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:0 .8rem;text-decoration:none;cursor:pointer}
 .btns a.go{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600;flex:1 1 9rem}
@@ -66,6 +67,7 @@ ul{padding-left:1.1rem;margin:.5rem 0 0}li{margin-bottom:.3rem}
 </style>
 <main id="view" aria-live="polite"></main>
 <dialog id="drv"><div lang="zh-Hant">請載我到這裡，謝謝</div><div class="big" id="drvZh" lang="zh-Hant"></div><div id="drvEn" style="color:var(--mute)"></div><div class="btns" style="justify-content:center"><button id="drvX"></button></div></dialog>
+<div id="toast" role="status"></div>
 <dialog id="tixDlg"><h2 id="tixH"></h2><p id="tixP"></p><div class="btns" style="justify-content:center"><button id="tixX"></button></div></dialog>
 <script>
 const HOTEL={en:"Papo'a Labs (hotel)",zh:"帕鉑文旅",q:"帕鉑文旅 台南市中西區民族路二段143號",ae:"No. 143, Section 2, Minzu Road, West Central District, Tainan",az:"台南市中西區民族路二段143號"};
@@ -150,13 +152,15 @@ function paintTheme(){const t=theme||(mq.matches?"dark":"light");document.docume
 function taipei(){const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{y:+p.year,m:+p.month,d:+p.day,t:p.hour+":"+p.minute}}
 function today(){const n=taipei();if(n.y!==2026||n.m!==12)return null;if(n.d===23&&n.t<"01:50")return{i:6,t:"23:00"};const i=DAYS.findIndex(x=>x.d===n.d);return i<0?null:{i,t:n.t}}
 const enc=encodeURIComponent;
-function placeHTML(p,m){
+function placeHTML(p,m,car){
  const x=p.hotel?HOTEL:p;
  const mode=T[m];
  return `<div class="place"><div class="nm">${L(x.en,x.zh)}</div><div class="alt" lang="${lang==="en"?"zh-Hant":"en"}">${L(x.zh,x.en)}</div><div class="btns">
  <a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${enc(x.q)}&travelmode=${mode[1]}">${mode[0]} ${L("Directions","導航")}</a>
  <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(x.q)}">📷 ${L("Photos","照片")}</a>
- <button data-zh="${x.zh}${x.az?" "+x.az:""}" data-en="${x.en}">🗣️ ${L("Show driver","給司機看")}</button></div></div>`}
+ <button data-zh="${x.zh}${x.az?" "+x.az:""}" data-en="${x.en}">🗣️ ${L("Show driver","給司機看")}</button>${car?"":`
+ <a target="_blank" rel="noopener" href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(x.zh)}&dropoff%5Bformatted_address%5D=${enc(x.az||x.q)}">🚕 Uber</a>
+ <button data-taxi="${x.zh}${x.az?" "+x.az:""}">🚖 ${L("Find taxi","叫計程車")}</button>`}</div></div>`}
 const isHome=s=>s.places.length===1&&!!s.places[0].hotel;
 function render(){
  document.documentElement.lang=lang==="en"?"en":"zh-Hant";
@@ -171,7 +175,7 @@ function render(){
  d.s.map((s,j)=>`<article class="card${isHome(s)?" anchor":""}${j===nowIdx?" now":""}" ${j===nowIdx?'id="now"':""}>${j===nowIdx?`<span class="badge">${s.a<=td.t?L("Now","進行中"):L("Next up","下一站")}</span>`:""}
  <div class="top"><div class="ico" aria-hidden="true">${K[s.k][0]}</div><div><div class="time">${s.a} – ${s.b}</div><h3>${L(s.en,s.zh)}</h3><div class="type">${L(K[s.k][1],K[s.k][2])}</div></div></div>
  ${L(s.ne,s.nz)?`<p class="note">${L(s.ne,s.nz)}</p>`:""}${s.we?`<div class="warn">⚠️ ${L(s.we,s.wz)}</div>`:""}
- ${s.places.map(p=>placeHTML(p,s.m)).join("")}${TICKETS.has(d.d+" "+s.a)?`<button class="tk" data-tk="${L(s.en,s.zh)}">🎫 ${L("Ticket","票券")}</button>`:""}</article>`).join("")+(d.d<22&&!isHome(d.s[d.s.length-1])?`<article class="card anchor"><div class="top"><div class="ico" aria-hidden="true">🛏️</div><div><div class="time">${L("End of day","一天結束")}</div><h3>${L("Back to the hotel","回飯店休息")}</h3></div></div>${placeHTML(H(),"walk")}</article>`:"")}
+ ${s.places.map(p=>placeHTML(p,s.m,d.car)).join("")}${TICKETS.has(d.d+" "+s.a)?`<button class="tk" data-tk="${L(s.en,s.zh)}">🎫 ${L("Ticket","票券")}</button>`:""}</article>`).join("")+(d.d<22&&!isHome(d.s[d.s.length-1])?`<article class="card anchor"><div class="top"><div class="ico" aria-hidden="true">🛏️</div><div><div class="time">${L("End of day","一天結束")}</div><h3>${L("Back to the hotel","回飯店休息")}</h3></div></div>${placeHTML(H(),"walk")}</article>`:"")}
 function info(){const c=(h,items)=>`<div class="card"><h3>${h}</h3><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
  return `<div class="card anchor"><h3>${L("🛏️ Hotel","🛏️ 住宿")}</h3><ul>${[L("Check-in: Wed 16 Dec, from 16:00","入住：12/16（三）16:00 起"),L("Check-out: Tue 22 Dec, by 11:00","退房：12/22（二）11:00 前"),L("6 nights, 2 adults, 1 room (queen bed)","6 晚、2 位大人、1 間房（雙人床）"),L("No breakfast","不含早餐"),L(HOTEL.ae,HOTEL.az)].map(x=>`<li>${x}</li>`).join("")}</ul>${placeHTML(H(),"walk")}</div>`+
  c(L("🚄 Key times","🚄 重要時間"),[L("16 Dec: flight TR874, Singapore T1 08:30, Taipei 13:10","12/16：TR874 新加坡第一航廈 08:30 起飛，13:10 抵台北"),L("16 Dec: high speed rail #0655, 15:10","12/16：高鐵 0655 次 15:10"),L("22 Dec: leave for the station by 16:00","12/22：16:00 前出發往車站"),L("22 Dec: high speed rail #0666, 17:13","12/22：高鐵 0666 次 17:13"),L("23 Dec: flight TR873, Taipei T1 01:50, Singapore 06:30","12/23：TR873 台北第一航廈 01:50 起飛，06:30 抵新加坡")])+
@@ -180,7 +184,7 @@ function info(){const c=(h,items)=>`<div class="card"><h3>${h}</h3><ul>${items.m
  c(L("✅ Still to confirm","✅ 待確認"),[L("Hotel booking confirmation","訂房確認"),L("Klook cars (18–20 Dec booked): overtime and area surcharges","Klook 包車（12/18–20 已訂）：超時費和區域加價"),L("Train times","高鐵車次時間"),L("Flower market and drum show times","花市和鼓樂場次時間")])+
  c(L("💡 Tips","💡 小提示"),[L("Directions opens Google Maps from where you are. Allow location access.","按「導航」會從您目前位置開啟 Google 地圖，請允許定位。"),L("Mobile data is needed. Save an offline Tainan map as backup.","需要行動網路，建議先下載台南離線地圖。")])}
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel=+b.dataset.i;render();scrollTo(0,0)};
-$("view").onclick=e=>{const t=e.target.closest("button[data-tk]");if(t){$("tixH").textContent=t.dataset.tk;$("tixDlg").showModal();return}const b=e.target.closest("button[data-zh]");if(!b)return;$("drvZh").textContent=b.dataset.zh;$("drvEn").textContent=b.dataset.en;$("drv").showModal()};
+$("view").onclick=e=>{const t=e.target.closest("button[data-tk]");if(t){$("tixH").textContent=t.dataset.tk;$("tixDlg").showModal();return}const tx=e.target.closest("button[data-taxi]");if(tx){const v=tx.dataset.taxi;try{navigator.clipboard.writeText(v)}catch(_){}const g=$("toast");g.textContent=L("Place copied. Paste it in your taxi app.","地點已複製，貼到叫車 App。");g.classList.add("on");setTimeout(()=>g.classList.remove("on"),3500);setTimeout(()=>window.open("https://www.google.com/maps/search/?api=1&query="+enc(L("taxi","計程車")),"_blank","noopener"),600);return}const b=e.target.closest("button[data-zh]");if(!b)return;$("drvZh").textContent=b.dataset.zh;$("drvEn").textContent=b.dataset.en;$("drv").showModal()};
 $("drvX").onclick=()=>$("drv").close();
 $("tixX").onclick=()=>$("tixDlg").close();
 $("lang").onclick=()=>{lang=L("zh","en");save("lang",lang);render()};
