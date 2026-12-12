@@ -170,8 +170,9 @@ function placeHTML(p,m,car){
 const isHome=s=>s.places.length===1&&!!s.places[0].hotel;
 let WX={};try{WX=JSON.parse(localStorage.getItem("wx")||"{}")}catch(_){}
 const WC=c=>c===0?["☀️","Clear","晴"]:c<=2?["🌤️","Mostly sunny","晴時多雲"]:c===3?["☁️","Cloudy","陰"]:c<=48?["🌫️","Foggy","有霧"]:c<=57?["🌦️","Drizzle","毛毛雨"]:c<=67?["🌧️","Rain","下雨"]:c<=77?["🌨️","Cold and wet","濕冷"]:c<=82?["🌦️","Showers","陣雨"]:["⛈️","Thunderstorms","雷雨"];
-function wxLine(d){const w=WX["2026-12-"+d.d];if(!w)return"";const c=WC(w.c);return `<p class="wx">${c[0]} ${w.lo}–${w.hi}°C · ${L(c[1],c[2])} · ${L("rain chance","降雨機率")} ${w.p}%</p>`}
-function loadWX(){fetch("https://api.open-meteo.com/v1/forecast?latitude=22.99&longitude=120.21&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&start_date=2026-12-16&end_date=2026-12-23").then(r=>r.json()).then(j=>{const o={};j.daily.time.forEach((t,i)=>o[t]={hi:Math.round(j.daily.temperature_2m_max[i]),lo:Math.round(j.daily.temperature_2m_min[i]),c:j.daily.weather_code[i],p:j.daily.precipitation_probability_max[i]??0});WX=o;try{localStorage.setItem("wx",JSON.stringify(o))}catch(_){}render()}).catch(()=>{})}
+let WXERR="";
+function wxLine(d){const w=WX["2026-12-"+d.d];if(!w)return `<p class="wx">🌡️ ${WXERR?L("Weather could not load: "+WXERR,"天氣載入失敗："+WXERR):L("Loading weather…","天氣載入中…")}</p>`;const c=WC(w.c);return `<p class="wx">${c[0]} ${w.lo}–${w.hi}°C · ${L(c[1],c[2])} · ${L("rain chance","降雨機率")} ${w.p}%</p>`}
+function loadWX(){fetch("https://api.open-meteo.com/v1/forecast?latitude=22.99&longitude=120.21&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&start_date=2026-12-16&end_date=2026-12-23").then(r=>r.json()).then(j=>{const o={};j.daily.time.forEach((t,i)=>o[t]={hi:Math.round(j.daily.temperature_2m_max[i]),lo:Math.round(j.daily.temperature_2m_min[i]),c:j.daily.weather_code[i],p:j.daily.precipitation_probability_max[i]??0});WX=o;try{localStorage.setItem("wx",JSON.stringify(o))}catch(_){}render()}).catch(e=>{WXERR=String(e&&e.message||e).slice(0,40);render()})}
 function render(){
  document.documentElement.lang=lang==="en"?"en":"zh-Hant";
  $("title").innerHTML=L("Tainan Trip<small>16–23 Dec 2026</small>","台南之旅<small>2026年12月16–23日</small>");
