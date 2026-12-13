@@ -162,7 +162,7 @@ function placeHTML(p,m,car){
  <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(x.q)}">📷 ${L("Photos","照片")}</a>
  <button data-zh="${x.zh}${x.az?" "+x.az:""}" data-en="${x.en}">🗣️ ${L("Show driver","給司機看")}</button>${car?"":`
  <a target="_blank" rel="noopener" href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(x.zh)}&dropoff%5Bformatted_address%5D=${enc(x.az||x.zh+" 台南")}">🚕 Uber</a>
- <button data-taxi="${x.zh}${x.az?" "+x.az:""}">🚖 55688 (copy + store)</button>`}</div></div>`}
+ <button data-taxi="${x.az||x.zh}">🚖 55688 (copy + store)</button>`}</div></div>`}
 const isHome=s=>s.places.length===1&&!!s.places[0].hotel;
 let WX={};try{WX=JSON.parse(localStorage.getItem("wx")||"{}")}catch(_){}
 const WC=c=>c===0?["☀️","Clear","晴"]:c<=2?["🌤️","Mostly sunny","晴時多雲"]:c===3?["☁️","Cloudy","陰"]:c<=48?["🌫️","Foggy","有霧"]:c<=57?["🌦️","Drizzle","毛毛雨"]:c<=67?["🌧️","Rain","下雨"]:c<=77?["🌨️","Cold and wet","濕冷"]:c<=82?["🌦️","Showers","陣雨"]:["⛈️","Thunderstorms","雷雨"];
