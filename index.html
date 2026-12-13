@@ -158,14 +158,15 @@ function paintTheme(){const t=theme||(mq.matches?"dark":"light");document.docume
 function taipei(){const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{y:+p.year,m:+p.month,d:+p.day,t:p.hour+":"+p.minute}}
 function today(){const n=taipei();if(n.y!==2026||n.m!==12)return null;if(n.d===23&&n.t<"01:50")return{i:6,t:"23:00"};const i=DAYS.findIndex(x=>x.d===n.d);return i<0?null:{i,t:n.t}}
 const enc=encodeURIComponent;
+const AZ={"國華街三段": "台南市中西區國華街三段", "神農街": "台南市中西區神農街", "新美街": "台南市中西區新美街", "赤崁樓": "台南市中西區民族路二段212號", "祀典武廟": "台南市中西區永福路二段229號", "大天后宮": "台南市中西區永福路二段227巷18號", "富盛號碗粿": "台南市中西區民族路三段11號", "邱家小卷米粉": "台南市中西區國華街三段251號", "金得春捲": "台南市中西區民族路三段19號", "台南孔廟": "台南市中西區南門路2號", "府中街": "台南市中西區府中街", "林百貨": "台南市中西區忠義路二段63號", "台南市美術館2館": "台南市中西區忠義路二段1號", "阿江鱔魚意麵": "台南市中西區民族路三段89號", "海安路藝術街": "台南市中西區海安路", "海安路": "台南市中西區海安路", "花園夜市": "台南市北區海安路三段533號", "大東夜市": "台南市東區林森路一段276號", "南門假日花市": "台南市中西區南門路28號", "奇美博物館": "台南市仁德區文華路二段66號", "虎山林場": "台南市仁德區虎山一街100號", "十鼓仁糖文創園區": "台南市仁德區文華路二段326號", "藍晒圖文創園區": "台南市中西區西門路一段689巷", "阿憨鹹粥": "台南市北區公園南路169號", "高鐵台南站": "台南市歸仁區高鐵一路100號"},NOTAXI=["樟宜機場第一航廈", "桃園國際機場", "高鐵桃園站", "台南火車站"];
 function placeHTML(p,m,car){
- const x=p.hotel?HOTEL:p;
+ const x0=p.hotel?HOTEL:p;const x={...x0,az:x0.az||AZ[x0.zh]};if(NOTAXI.includes(x.zh))car=true;
  const mode=T[m];
  return `<div class="place"><div class="nm">${L(x.en,x.zh)}</div><div class="alt" lang="${lang==="en"?"zh-Hant":"en"}">${L(x.zh,x.en)}</div><div class="btns">
  <a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${enc(x.q)}&travelmode=${mode[1]}">${mode[0]} ${L("Directions","導航")}</a>
  <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(x.q)}">📷 ${L("Photos","照片")}</a>
  <button data-zh="${x.zh}${x.az?" "+x.az:""}" data-en="${x.en}">🗣️ ${L("Show driver","給司機看")}</button>${car?"":`
- <a target="_blank" rel="noopener" href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(x.zh)}&dropoff%5Bformatted_address%5D=${enc(x.az||x.q)}">🚕 Uber</a>
+ <a target="_blank" rel="noopener" href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bnickname%5D=${enc(x.zh)}&dropoff%5Bformatted_address%5D=${enc(x.az||x.zh+" 台南")}">🚕 Uber</a>
  <button data-taxi="${x.zh}${x.az?" "+x.az:""}">🚖 55688</button>`}</div></div>`}
 const isHome=s=>s.places.length===1&&!!s.places[0].hotel;
 let WX={};try{WX=JSON.parse(localStorage.getItem("wx")||"{}")}catch(_){}
