@@ -50,7 +50,8 @@ h3{font-size:1.05rem;margin:.15rem 0 0}
 .wxc{display:flex;align-items:center;gap:.9rem;margin:.2rem 0 1rem;padding:.9rem 1rem;border-radius:16px;background:var(--acc);color:var(--accink)}.wxc .wi{font-size:2.4rem;line-height:1}.wxc .wt{flex:1}.wxc b{display:block;font-size:1.6rem;line-height:1.1}.wxc small{display:block;opacity:.9;font-size:.9rem}.wxc .wr{text-align:right}.wxc .wr b{font-size:1.2rem}
 .fact{margin:.55rem 0 0;border-radius:10px;background:var(--soft);padding:.35rem .7rem}.fact summary{cursor:pointer;font-weight:600;font-size:.9em}.fact p{margin:.4rem 0 .2rem;font-size:.92em}
 .how ol{margin:.4rem 0 .2rem;padding-left:1.2rem;font-size:.92em}.how li{margin-bottom:.45rem}.how a{color:var(--acc);font-weight:600;word-break:break-all}.how .btns{margin:.3rem 0 .3rem}.how .btns a,.how .btns button{min-height:2.75rem}
-#hbtn{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:40;min-height:3.25rem;padding:0 1.1rem;border-radius:999px;border:2px solid #fff;background:#8a5300;color:#fff;font:inherit;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}:root[data-theme="dark"] #hbtn{background:#f0b440;color:#201600;border-color:#201600}
+#fab{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:.5rem}#hbtn,#tbtn{min-height:3.25rem;padding:0 1.1rem;border-radius:999px;border:2px solid #fff;font:inherit;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}#hbtn{background:#8a5300;color:#fff}#tbtn{background:var(--acc);color:var(--accink)}:root[data-theme="dark"] #hbtn{background:#f0b440;color:#201600;border-color:#201600}:root[data-theme="dark"] #tbtn{border-color:#111315}
+.alt2{color:var(--mute);font-size:.95rem;margin-top:.1rem}
 #hdlg .big{font-size:2rem;margin:.6rem 0 .2rem}#hdlg .adr{font-size:1.25rem;font-weight:600;margin:.4rem 0}#hdlg .btns{justify-content:center}
 .warn{margin:.6rem 0 0;background:var(--warn);color:var(--warnink);border-radius:.6rem;padding:.5rem .7rem}
 .place{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
@@ -68,7 +69,7 @@ ul{padding-left:1.1rem;margin:.5rem 0 0}li{margin-bottom:.3rem}
 <main id="view" aria-live="polite"></main>
 <dialog id="drv"><div lang="zh-Hant">請載我到這裡，謝謝</div><div class="big" id="drvZh" lang="zh-Hant"></div><div id="drvEn" style="color:var(--mute)"></div><div class="btns" style="justify-content:center"><button id="drvX"></button></div></dialog>
 <div id="toast" role="status"></div>
-<button id="hbtn" aria-haspopup="dialog"></button>
+<div id="fab"><button id="tbtn" aria-label="Translate"></button><button id="hbtn" aria-haspopup="dialog"></button></div>
 <dialog id="hdlg"></dialog>
 <dialog id="tixDlg"><h2 id="tixH"></h2><p id="tixP"></p><div class="btns" style="justify-content:center"><button id="tixX"></button></div></dialog>
 <script>
@@ -152,7 +153,9 @@ S("19:30","01:50","flight","Check in at Terminal 1, shop, fly home (TR873)","第
 const TICKETS=new Set(["16 08:30","16 14:30","16 15:10","17 09:30","17 16:00","18 14:00","18 15:05","20 12:00","21 09:30","21 14:00","22 17:13","22 18:50","22 19:30"]);
 let lang="en",theme=null,sel=0;
 try{lang=localStorage.getItem("lang")||(navigator.language.startsWith("zh")?"zh":"en");theme=localStorage.getItem("theme")}catch(e){}
-const $=id=>document.getElementById(id), L=(en,zh)=>lang==="en"?en:zh;
+const TT="並來倉個備傳僅價內兩別則剛創動務勝區員問啟單嗎噴囪國園圖團場報夠媽孫學宮實寧審寫寶對導屭峽崙嶺師帶幾庫廂廈廟廠廣廳張從復愛態戶捲擇擊據攤敗數斷時曬會東條棟業極構樂樓標樣樹橋機櫃歐歷歸殘殼氣沒渦湧湯準溫滅滷滿漁漢漿濕灣為無煙熱燈燒營燻爾牆獨現甕產畫當發盤眾確碼磚禮稅種稱積節築簡簷簽籠紀約紅紙終結給統經網緊線繼續羅義聞腳臺與興舉舊舖華萊蓋藍藝蘭處號蝦術補裡製複見觀訂計訊記設許詢試話該認說調請講謝證議護讀變讓貨買費貼貿資賈賊賞賣購贔趕跡蹟車較載輕轉辦農這連週進遊運過達遠適遲選遺還邊郵鄰針鈕鉑鋪鍋鎮鏡鐘鐵鑰門閉開閒間閘閣關陣陰陸陽隊際險隻雙雞離難雲電霧靜頂順預頗領頭題額顯風飛飯飲餅養餘館驗驟體鬆鬧魚鮮鱔鳳鴨鹹鹽麵黃點齊龍龜乾後於徵",SS="并来仓个备传仅价内两别则刚创动务胜区员问启单吗喷囱国园图团场报够妈孙学宫实宁审写宝对导屃峡仑岭师带几库厢厦庙厂广厅张从复爱态户卷择击据摊败数断时晒会东条栋业极构乐楼标样树桥机柜欧历归残壳气没涡涌汤准温灭卤满渔汉浆湿湾为无烟热灯烧营熏尔墙独现瓮产画当发盘众确码砖礼税种称积节筑简檐签笼纪约红纸终结给统经网紧线继续罗义闻脚台与兴举旧铺华莱盖蓝艺兰处号虾术补里制复见观订计讯记设许询试话该认说调请讲谢证议护读变让货买费贴贸资贾贼赏卖购赑赶迹迹车较载轻转办农这连周进游运过达远适迟选遗还边邮邻针钮铂铺锅镇镜钟铁钥门闭开闲间闸阁关阵阴陆阳队际险只双鸡离难云电雾静顶顺预颇领头题额显风飞饭饮饼养余馆验骤体松闹鱼鲜鳝凤鸭咸盐面黄点齐龙龟干后于征",M={};Array.from(TT).forEach((c,i)=>M[c]=Array.from(SS)[i]);
+const sc=t=>t.split(/(<[^>]*>)/).map((p,i)=>i%2?p:p.replace(/跟著/g,"跟着").replace(/[\u4e00-\u9fff]/g,c=>M[c]||c)).join("");
+const $=id=>document.getElementById(id), L=(en,zh)=>sc(lang==="en"?en:zh);
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const mq=matchMedia("(prefers-color-scheme: dark)");
 function paintTheme(){const t=theme||(mq.matches?"dark":"light");document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"☀️":"🌙"}
@@ -163,7 +166,7 @@ const AZ={"國華街三段": "台南市中西區國華街三段", "神農街": "
 function placeHTML(p,m,car){
  const x0=p.hotel?HOTEL:p;const x={...x0,az:x0.az||AZ[x0.zh]};if(NOTAXI.includes(x.zh))car=true;
  const mode=T[m];
- return `<div class="place"><div class="nm">${L(x.en,x.zh)}</div><div class="alt" lang="${lang==="en"?"zh-Hant":"en"}">${L(x.zh,x.en)}</div><div class="btns">
+ return `<div class="place"><div class="nm">${L(x.en,x.zh)}</div><div class="alt" lang="${lang==="en"?"zh-Hans":"en"}">${L(sc(x.zh),x.en)}</div><div class="btns">
  <a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${enc(x.q)}&travelmode=${mode[1]}">${mode[0]} ${L("Directions","導航")}</a>
  <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(x.q)}">📷 ${L("Photos","照片")}</a>
  <button data-zh="${x.zh}${x.az?" "+x.az:""}" data-en="${x.en}">🗣️ ${L("Show driver","給司機看")}</button>${car?"":`
@@ -176,17 +179,17 @@ let WXERR="";
 function wxLine(d){const w=WX["2026-12-"+d.d];if(!w)return `<div class="wxc"><span class="wi">🌡️</span><div><b>${L("Weather","天氣")}</b><small>${WXERR?L("Could not load: "+WXERR,"載入失敗："+WXERR):L("Loading…","載入中…")}</small></div></div>`;const c=WC(w.c);return `<div class="wxc"><span class="wi">${c[0]}</span><div class="wt"><b>${w.lo}–${w.hi}°C</b><small>${L(c[1],c[2])}</small></div><div class="wr"><b>${w.p}%</b><small>${L("rain chance","降雨機率")}</small></div></div>`}
 function loadWX(){fetch("https://api.open-meteo.com/v1/forecast?latitude=22.99&longitude=120.21&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&start_date=2026-12-16&end_date=2026-12-23").then(r=>r.json()).then(j=>{const o={};j.daily.time.forEach((t,i)=>o[t]={hi:Math.round(j.daily.temperature_2m_max[i]),lo:Math.round(j.daily.temperature_2m_min[i]),c:j.daily.weather_code[i],p:j.daily.precipitation_probability_max[i]??0});WX=o;try{localStorage.setItem("wx",JSON.stringify(o))}catch(_){}render()}).catch(e=>{WXERR=String(e&&e.message||e).slice(0,40);render()})}
 function render(){
- document.documentElement.lang=lang==="en"?"en":"zh-Hant";
+ document.documentElement.lang=lang==="en"?"en":"zh-Hans";
  $("title").innerHTML=L("Tainan Trip<small>16–23 Dec 2026</small>","台南之旅<small>2026年12月16–23日</small>");
  $("tixP").textContent=L("No ticket added yet.","尚未加入票券。");$("tixX").textContent=L("Close","關閉");
- $("lang").textContent=L("中文","EN");$("hbtn").textContent="🏨 "+L("Hotel","飯店");$("drvX").textContent=L("Close","關閉");
+ $("lang").textContent=L("中文","EN");$("hbtn").textContent="🏨 "+L("Hotel","飯店");$("tbtn").textContent="🌐 "+L("中文","EN");$("drvX").textContent=L("Close","關閉");
  $("tabs").innerHTML=DAYS.map((d,i)=>`<button role="tab" aria-selected="${sel===i}" data-i="${i}"><b>${d.d}</b><span>${L(d.w[0],"週"+d.w[1])}</span></button>`).join("")+`<button role="tab" aria-selected="${sel===7}" data-i="7"><b>ℹ️</b><span>${L("Info","資訊")}</span></button>`;
  if(sel===7){$("view").innerHTML=info();return}
  const d=DAYS[sel],td=today();let nowIdx=-1;
  if(td&&td.i===sel)nowIdx=d.s.findIndex(s=>s.a>s.b||s.b>td.t);
- $("view").innerHTML=`<h2>${L("Day","第")} ${sel+1}${L("","天")}: ${L(d.en,d.zh)}</h2><p class="sub">${L(d.d+" December",'12月'+d.d+'日')}${d.car?" · "+L("🚗 private car day","🚗 包車日"):""}</p>${wxLine(d)}`+
+ $("view").innerHTML=`<h2>${L("Day","第")} ${sel+1}${L("","天")}: ${L(d.en,d.zh)}</h2><div class="alt2" style="margin:0 0 .3rem" lang="${lang==="en"?"zh-Hans":"en"}">${L(sc(d.zh),d.en)}</div><p class="sub">${L(d.d+" December",'12月'+d.d+'日')}${d.car?" · "+L("🚗 private car day","🚗 包車日"):""}</p>${wxLine(d)}`+
  d.s.map((s,j)=>`<article class="card${isHome(s)?" anchor":""}${j===nowIdx?" now":""}" ${j===nowIdx?'id="now"':""}>${j===nowIdx?`<span class="badge">${s.a<=td.t?L("Now","進行中"):L("Next up","下一站")}</span>`:""}
- <div class="top"><div class="ico" aria-hidden="true">${K[s.k][0]}</div><div><div class="time">${s.a} – ${s.b}</div><h3>${L(s.en,s.zh)}</h3><div class="type">${L(K[s.k][1],K[s.k][2])}</div></div></div>
+ <div class="top"><div class="ico" aria-hidden="true">${K[s.k][0]}</div><div><div class="time">${s.a} – ${s.b}</div><h3>${L(s.en,s.zh)}</h3><div class="alt2" lang="${lang==="en"?"zh-Hans":"en"}">${L(sc(s.zh),s.en)}</div><div class="type">${L(K[s.k][1],K[s.k][2])}</div></div></div>
  ${L(s.ne,s.nz)?`<p class="note">${L(s.ne,s.nz)}</p>`:""}${(h=>h?`<details class="fact how"><summary>🧭 ${L(h[0],h[1])}</summary>${L(h[2],h[3])}</details>`:"")(HOW[d.d+" "+s.a])}${FACTS[d.d+" "+s.a]?`<details class="fact"><summary>📖 ${L("Story","小故事")}</summary><p>${L(...FACTS[d.d+" "+s.a])}</p></details>`:""}${s.we?`<div class="warn">⚠️ ${L(s.we,s.wz)}</div>`:""}
  ${s.places.map(p=>placeHTML(p,s.m,d.car&&s.m!=="taxi")).join("")}${TICKETS.has(d.d+" "+s.a)?`<button class="tk" data-tk="${L(s.en,s.zh)}">🎫 ${L("Ticket","票券")}</button>`:""}</article>`).join("")+(d.d<22&&!isHome(d.s[d.s.length-1])?`<article class="card anchor"><div class="top"><div class="ico" aria-hidden="true">🛏️</div><div><div class="time">${L("End of day","一天結束")}</div><h3>${L("Back to the hotel","回飯店休息")}</h3></div></div>${placeHTML(H(),"walk")}</article>`:"")}
 function info(){const c=(h,items)=>`<div class="card"><h3>${h}</h3><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
@@ -199,12 +202,13 @@ function info(){const c=(h,items)=>`<div class="card"><h3>${h}</h3><ul>${items.m
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel=+b.dataset.i;render();scrollTo(0,0)};
 $("view").onclick=e=>{const cp=e.target.closest("button[data-copy]");if(cp){try{navigator.clipboard.writeText(cp.dataset.copy)}catch(_){}showToast(L("Copied. Paste it in WhatsApp.","已複製，請貼到 WhatsApp。"));return}const t=e.target.closest("button[data-tk]");if(t){$("tixH").textContent=t.dataset.tk;$("tixDlg").showModal();return}const tx=e.target.closest("button[data-taxi]");if(tx){const v=tx.dataset.taxi;try{navigator.clipboard.writeText(v)}catch(_){}const g=$("toast");g.textContent=L("Address copied. Opening the store. Open 55688 and paste it as the drop-off.","地址已複製，開啟商店。請開 55688 App，貼上作為下車地點。");g.classList.add("on");setTimeout(()=>g.classList.remove("on"),3500);setTimeout(()=>window.open(/iPhone|iPad/.test(navigator.userAgent)?"https://apps.apple.com/tw/app/id579255069":"https://play.google.com/store/search?q="+enc("55688 台灣大車隊")+"&c=apps","_blank","noopener"),600);return}const b=e.target.closest("button[data-zh]");if(!b)return;$("drvZh").textContent=b.dataset.zh;$("drvEn").textContent=b.dataset.en;$("drv").showModal()};
 function showToast(t){const g=$("toast");g.textContent=t;g.classList.add("on");setTimeout(()=>g.classList.remove("on"),3000)}
-function hotelDlg(){$("hdlg").innerHTML=`<div lang="zh-Hant">請載我到這裡，謝謝</div><div class="big" lang="zh-Hant">${HOTEL.zh}<br><small style="font-size:.5em">PAPO'A LABS</small></div><div class="adr" lang="zh-Hant">${HOTEL.az}</div><div style="color:var(--mute)">${L(HOTEL.ae,"")}</div><div class="btns"><a class="go" href="tel:+88667035671">📞 ${L("Call hotel","打給飯店")}</a><a href="https://www.google.com/maps/dir/?api=1&destination=${enc(HOTEL.q)}" target="_blank" rel="noopener">🗺️ ${L("Directions","導航")}</a><button data-copy="${HOTEL.az}">📋 ${L("Copy address","複製地址")}</button><button id="hX">${L("Close","關閉")}</button></div><p style="color:var(--mute);margin:.8rem 0 0;font-size:.9em">${L("Front desk: +886 6 703 5671","櫃台：+886 6 703 5671")}</p>`;$("hX").onclick=()=>$("hdlg").close();$("hdlg").showModal()}
+function hotelDlg(){$("hdlg").innerHTML=`<div lang="zh-Hant">請載我到這裡，謝謝</div><div class="big" lang="zh-Hant">${HOTEL.zh}<br><small style="font-size:.5em">PAPO'A LABS</small></div><div class="adr" lang="zh-Hant">${HOTEL.az}</div><div style="color:var(--mute)">${HOTEL.ae}</div><div class="btns"><a class="go" href="tel:+88667035671">📞 ${L("Call hotel","打給飯店")}</a><a href="https://www.google.com/maps/dir/?api=1&destination=${enc(HOTEL.q)}" target="_blank" rel="noopener">🗺️ ${L("Directions","導航")}</a><button data-copy="${HOTEL.az}">📋 ${L("Copy address","複製地址")}</button><button id="hX">${L("Close","關閉")}</button></div><p style="color:var(--mute);margin:.8rem 0 0;font-size:.9em">${L("Front desk: +886 6 703 5671","櫃台：+886 6 703 5671")}</p>`;$("hX").onclick=()=>$("hdlg").close();$("hdlg").showModal()}
 $("hbtn").onclick=hotelDlg;
 $("hdlg").addEventListener("click",e=>{const c=e.target.closest("button[data-copy]");if(c){try{navigator.clipboard.writeText(c.dataset.copy)}catch(_){}showToast(L("Copied","已複製"))}});
 $("drvX").onclick=()=>$("drv").close();
 $("tixX").onclick=()=>$("tixDlg").close();
-$("lang").onclick=()=>{lang=L("zh","en");save("lang",lang);render()};
+function toggleLang(){const arts=[...document.querySelectorAll("#view article")];const a=arts.findIndex(x=>x.getBoundingClientRect().bottom>70),off=a>=0?arts[a].getBoundingClientRect().top:0;lang=lang==="en"?"zh":"en";save("lang",lang);render();if(a>=0){const n=document.querySelectorAll("#view article")[a];if(n)scrollBy(0,n.getBoundingClientRect().top-off)}}
+$("lang").onclick=toggleLang;$("tbtn").onclick=toggleLang;
 $("theme").onclick=()=>{theme=document.documentElement.dataset.theme==="dark"?"light":"dark";save("theme",theme);paintTheme()};
 mq.addEventListener("change",paintTheme);
 const td0=today();if(td0)sel=td0.i;
